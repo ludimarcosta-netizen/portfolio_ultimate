@@ -1,9 +1,10 @@
 import React from 'react';
 import Navbar from '@/components/Navbar';
 import HeroSection from '@/components/HeroSection';
-import TramitaFeatureSection from '@/components/TramitaFeatureSection';
-import ProgressaoFeatureSection from '@/components/ProgressaoFeatureSection';
-import DiarioOficialFeatureSection from '@/components/DiarioOficialFeatureSection';
+import ProductFeature from '@/components/ProductFeature';
+import MetricsSection from '@/components/MetricsSection';
+import ProcessFlowSection from '@/components/ProcessFlowSection';
+import SegmentsCtaSection from '@/components/SegmentsCtaSection';
 import SolutionsCatalogSection from '@/components/SolutionsCatalogSection';
 import CompanyDifferentiatorsSection from '@/components/CompanyDifferentiatorsSection';
 import ContactSection from '@/components/ContactSection';
@@ -21,25 +22,30 @@ export const metadata = {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#090b0e] flex flex-col selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-bg flex flex-col">
       <Navbar />
 
       <main className="flex-1">
         {/* Hero Section com Preview Interativo de Sistemas */}
         <HeroSection />
+        <MetricsSection />
 
-        {/* Seções de Destaque Individual dos Principais Produtos (Estilo OpenBot) */}
+        {/* Produtos em destaque */}
         <div id="solucoes-destaque">
-          <TramitaFeatureSection />
-          <ProgressaoFeatureSection />
-          <DiarioOficialFeatureSection />
+          <ProductFeature slug="tramita" image="/screenshots/login-bioluminescencia.webp" tone="#e8b04a" />
+          <ProductFeature slug="diario-oficial" image="/screenshots/doe-desktop.png" tone="#7aa7d6" flip />
+          <ProductFeature slug="progressao" image="/brand/logo-progressao.webp" contain tone="#7fc29b" />
         </div>
+
+        <ProcessFlowSection />
 
         {/* Vitrine Geral com Catálogo de Todas as Soluções e Filtros */}
         <SolutionsCatalogSection />
 
         {/* Diferenciais Técnicos e Arquitetura */}
         <CompanyDifferentiatorsSection />
+
+        <SegmentsCtaSection />
 
         {/* Contato Comercial & Agendamento */}
         <ContactSection />

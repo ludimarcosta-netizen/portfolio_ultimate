@@ -1,136 +1,90 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Menu, X, ArrowRight, ShieldCheck, Layers, Sparkles } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+
+const LINKS = [
+  { href: '/#solucoes-destaque', label: 'Sistemas' },
+  { href: '/solucoes', label: 'Catálogo' },
+  { href: '/#diferenciais', label: 'Diferenciais' },
+  { href: '/sobre', label: 'A empresa' },
+];
 
 export default function Navbar() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full backdrop-blur-xl bg-[#090b0e]/85 border-b border-white/[0.08]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        {/* Brand Lockup */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative h-10 w-36 sm:w-44 transition-transform group-hover:scale-[1.02]">
-            <Image
-              src="/brand/ultimate-logo-light.png"
-              alt="Ultimate Soluções e Tecnologia Ltda."
-              fill
-              className="object-contain object-left"
-              priority
-            />
-          </div>
-          <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium tracking-wider uppercase bg-blue-500/10 text-blue-400 border border-blue-500/20">
-            GovTech & Enterprise
-          </span>
+    <header className="sticky top-0 z-50 w-full">
+      <div
+        className={`mx-auto flex h-16 max-w-7xl items-center justify-between px-5 transition-colors duration-300 sm:px-8 ${
+          scrolled || open ? 'bg-bg/80 backdrop-blur-md' : ''
+        }`}
+      >
+        <Link href="/" className="relative block h-8 w-36" aria-label="Ultimate Soluções e Tecnologia">
+          <Image
+            src="/brand/ultimate-logo-light.png"
+            alt="Ultimate Soluções e Tecnologia Ltda."
+            fill
+            className="object-contain object-left"
+            priority
+          />
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-          <Link
-            href="/#solucoes-destaque"
-            className="hover:text-white transition-colors"
-          >
-            Sistemas
-          </Link>
-          <Link
-            href="/solucoes"
-            className="hover:text-white transition-colors flex items-center gap-1.5"
-          >
-            <Layers className="w-3.5 h-3.5 text-blue-400" />
-            Catálogo Completo
-          </Link>
-          <Link
-            href="/#diferenciais"
-            className="hover:text-white transition-colors"
-          >
-            Diferenciais
-          </Link>
-          <Link
-            href="/sobre"
-            className="hover:text-white transition-colors"
-          >
-            A Empresa
-          </Link>
-          <Link
-            href="/contato"
-            className="hover:text-white transition-colors"
-          >
-            Contato
-          </Link>
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
+          {LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="rounded-full px-4 py-2 text-sm text-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
+            >
+              {l.label}
+            </Link>
+          ))}
         </nav>
 
-        {/* Actions */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="flex items-center gap-2">
           <Link
             href="/contato"
-            className="btn-primary text-xs !py-2.5 !px-4"
+            className="hidden h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-bg transition-colors hover:bg-white sm:inline-flex"
           >
-            <span>Fale com a Ultimate</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            Fale conosco
           </Link>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 text-ink md:hidden"
+            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+            aria-expanded={open}
+          >
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
         </div>
-
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.05]"
-          aria-label="Abrir menu"
-        >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
       </div>
 
-      {/* Mobile Nav dropdown */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-[#0c0f14] border-b border-white/[0.08] px-4 pt-3 pb-6 space-y-3">
-          <Link
-            href="/#solucoes-destaque"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-white/[0.05]"
-          >
-            Sistemas em Destaque
-          </Link>
-          <Link
-            href="/solucoes"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-white/[0.05]"
-          >
-            Catálogo de Soluções
-          </Link>
-          <Link
-            href="/#diferenciais"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-white/[0.05]"
-          >
-            Diferenciais de Engenharia
-          </Link>
-          <Link
-            href="/sobre"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-white/[0.05]"
-          >
-            Sobre a Ultimate
-          </Link>
-          <Link
-            href="/contato"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-base font-medium text-blue-400 hover:bg-white/[0.05]"
-          >
-            Fale com a Empresa
-          </Link>
-          <div className="pt-2">
-            <Link
-              href="/contato"
-              onClick={() => setMobileMenuOpen(false)}
-              className="btn-primary w-full text-center justify-center text-sm"
-            >
-              Agendar Apresentação
-            </Link>
-          </div>
+      {open && (
+        <div className="bg-bg/95 px-5 pb-6 pt-2 backdrop-blur-md md:hidden">
+          <nav className="flex flex-col" aria-label="Menu móvel">
+            {[...LINKS, { href: '/contato', label: 'Contato' }].map((l) => (
+              <Link
+                key={l.href + l.label}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="border-b border-line py-4 text-lg font-medium tracking-tight"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       )}
     </header>
