@@ -32,9 +32,9 @@ export default function HomePage() {
 
         {/* Produtos em destaque */}
         <div id="solucoes-destaque">
-          <ProductFeature slug="tramita" image="/screenshots/login-bioluminescencia.webp" tone="#e8b04a" />
-          <ProductFeature slug="diario-oficial" image="/screenshots/doe-desktop.png" tone="#7aa7d6" flip />
-          <ProductFeature slug="progressao" image="/brand/logo-progressao.webp" contain tone="#7fc29b" />
+          <ProductFeature slug="tramita" tone="#e8b04a" index={1} />
+          <ProductFeature slug="diario-oficial" tone="#7aa7d6" index={2} />
+          <ProductFeature slug="progressao" tone="#7fc29b" index={3} />
         </div>
 
         <ProcessFlowSection />

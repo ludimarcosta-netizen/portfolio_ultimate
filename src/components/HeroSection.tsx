@@ -2,10 +2,15 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SOLUCOES } from '@/data/solucoes';
 import { useInView } from '@/hooks/useInView';
+import ScaledScreen from '@/components/screens/ScaledScreen';
+import { TramitaDashboard } from '@/components/screens/tramita';
+import { DoeLeitor } from '@/components/screens/doe';
+import { ProgressaoPrazos } from '@/components/screens/progressao';
+import { TurmasPainel } from '@/components/screens/turmas';
+import { MemoriasLeitor } from '@/components/screens/memorias';
 
 const ROTATE_MS = 6000;
 const TITLE = 'Tecnologia que transforma ideias em soluções.';
@@ -14,8 +19,7 @@ interface PreviewItem {
   slug: string;
   name: string;
   meta: string;
-  image: string;
-  contain?: boolean;
+  screen: React.ReactNode;
   tone: string;
   tagline: string;
 }
@@ -25,7 +29,7 @@ const PREVIEW: PreviewItem[] = [
     slug: 'tramita',
     name: 'Tramita',
     meta: 'Processos e protocolo',
-    image: '/screenshots/login-bioluminescencia.webp',
+    screen: <TramitaDashboard />,
     tone: '#e8b04a',
     tagline: 'Tramitação eletrônica, assinatura com QR Code e portal do cidadão.',
   },
@@ -33,7 +37,7 @@ const PREVIEW: PreviewItem[] = [
     slug: 'diario-oficial',
     name: 'Diário Oficial',
     meta: 'Atos e publicações',
-    image: '/screenshots/doe-desktop.png',
+    screen: <DoeLeitor />,
     tone: '#7aa7d6',
     tagline: 'Diagramação automática, assinatura ICP-Brasil e busca de atos.',
   },
@@ -41,8 +45,7 @@ const PREVIEW: PreviewItem[] = [
     slug: 'progressao',
     name: 'Progressão Funcional',
     meta: 'RH e prazos',
-    image: '/brand/logo-progressao.webp',
-    contain: true,
+    screen: <ProgressaoPrazos />,
     tone: '#7fc29b',
     tagline: 'Evolução funcional de servidores, prazos de 120 dias e cálculo da LRF.',
   },
@@ -50,7 +53,7 @@ const PREVIEW: PreviewItem[] = [
     slug: 'gerenciamento-turmas',
     name: 'Turmas e Frequência',
     meta: 'Esporte e cultura',
-    image: '/screenshots/esporte-cultura-768.png',
+    screen: <TurmasPainel />,
     tone: '#d98a8a',
     tagline: 'Diário de classe eletrônico, 215 turmas e chamada pelo celular.',
   },
@@ -58,7 +61,7 @@ const PREVIEW: PreviewItem[] = [
     slug: 'memorias-chapadao',
     name: 'Memórias',
     meta: 'Acervo histórico',
-    image: '/screenshots/memorias-acervo.jpg',
+    screen: <MemoriasLeitor />,
     tone: '#b49be0',
     tagline: 'Acervo digital de pioneiros, crônicas e fotografias da cidade.',
   },
@@ -184,31 +187,31 @@ export default function HeroSection() {
               })}
             </div>
 
-            <div className="relative min-h-[280px] bg-surface/40">
-              <div className="relative aspect-[16/10] w-full">
+            <div className="min-w-0">
+              <div className="relative">
                 {PREVIEW.map((item, i) => (
-                  <Image
+                  <div
                     key={item.slug}
-                    src={item.image}
-                    alt={`Tela do sistema ${item.name}`}
-                    fill
-                    sizes="(min-width: 1024px) 860px, 100vw"
-                    priority={i === 0}
-                    className={`transition-[opacity,filter] duration-300 ease-in-out ${
-                      item.contain ? 'object-contain p-16' : 'object-cover object-top'
-                    } ${i === active ? 'opacity-100' : 'pointer-events-none opacity-0 blur-[2px]'}`}
-                  />
-                ))}
-                <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-frame via-frame/80 to-transparent p-5 pt-16 sm:flex-row sm:items-end sm:justify-between sm:p-6 sm:pt-20">
-                  <p key={current.slug} className="msg-in max-w-md text-sm leading-snug text-ink/90">{current.tagline}</p>
-                  <Link
-                    href={`/solucoes/${current.slug}`}
-                    className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-ink px-4 py-2 text-sm font-medium text-bg transition-colors hover:bg-white sm:self-auto"
+                    aria-hidden={i !== active}
+                    className={`transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      i === 0 ? 'relative' : 'absolute inset-0'
+                    } ${i === active ? 'opacity-100' : 'pointer-events-none scale-[0.985] opacity-0'}`}
                   >
-                    Abrir {current.name}
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
+                    <ScaledScreen label={`Tela do sistema ${item.name}`}>{item.screen}</ScaledScreen>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-col gap-3 border-t border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <p key={current.slug} className="msg-in max-w-md text-sm leading-snug text-ink/90">
+                  {current.tagline}
+                </p>
+                <Link
+                  href={`/solucoes/${current.slug}`}
+                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-ink px-4 py-2 text-sm font-medium text-bg transition-colors hover:bg-white sm:self-auto"
+                >
+                  Conhecer o {current.name}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </div>
           </div>
