@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, Geist_Mono } from 'next/font/google';
+import { SITE_URL } from '@/data/site';
 import './globals.css';
 
 const inter = Inter({
@@ -13,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ultimatetecnologia.com.br'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Ultimate Soluções e Tecnologia Ltda. | Plataformas Digitais & GovTech',
     template: '%s | Ultimate Soluções e Tecnologia Ltda.',
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'pt_BR',
-    url: 'https://ultimatetecnologia.com.br',
+    url: SITE_URL,
     siteName: 'Ultimate Soluções e Tecnologia Ltda.',
     title: 'Ultimate Soluções e Tecnologia Ltda. | Plataformas Digitais & GovTech',
     description: 'Tecnologia que transforma ideias em soluções para modernização administrativa e pública.',

@@ -68,6 +68,16 @@ test('home illustrates workflows and the catalog retains product scenes', async 
   for (const scenes of Object.values(PRODUCT_SCREENS)) assert.ok(catalog.includes(scenes[0].src.split('/').at(-1)));
 });
 
+test('public URLs use the configured deployment domain', async () => {
+  const origin = 'https://ultimate.minhanuvem.dev.br';
+  const [home, robots, sitemap] = await Promise.all([page('/'), page('/robots.txt'), page('/sitemap.xml')]);
+  assert.ok(home.includes(`content="${origin}/brand/ultimate-logo.png"`));
+  assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+  const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => new URL(match[1]));
+  assert.equal(locations.length, SOLUCOES.length + 4);
+  assert.ok(locations.every((url) => url.origin === origin));
+});
+
 test('school scenes belong to the portal module and CRM states the prototype limitation', async () => {
   assert.match(PRODUCT_SCREENS['gerenciamento-turmas'][0].source, /integrado ao portal municipal/);
   assert.match(PRODUCT_SCREENS['gerenciamento-turmas'][0].caption, /144/);
