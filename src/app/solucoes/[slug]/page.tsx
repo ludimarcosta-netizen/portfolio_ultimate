@@ -1,23 +1,17 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { SOLUCOES, Solucao } from '@/data/solucoes';
+import ScreenCarousel from '@/components/screens/ScreenCarousel';
+import { PRODUCT_SCREENS } from '@/components/screens/catalog';
+import { SOLUCOES } from '@/data/solucoes';
 import {
   ArrowLeft,
   CheckCircle2,
-  ShieldCheck,
   AlertTriangle,
   Users,
-  Cpu,
-  Layers,
-  ArrowRight,
-  Database,
-  ExternalLink,
-  Lock,
-  Server
+  ArrowRight
 } from 'lucide-react';
 
 interface Props {
@@ -46,12 +40,12 @@ export async function generateMetadata({ params }: Props) {
     openGraph: {
       title: `${solucao.nome} — ${solucao.tagline}`,
       description: solucao.descricaoCurta,
-      images: [solucao.screenshotPrincipal || '/brand/ultimate-hero.png'],
+      images: [PRODUCT_SCREENS[slug][0].src],
     },
   };
 }
 
-export default async function SolucaoDetalhePage({ params }: Props) {
+async function SolucaoDetalhePage({ params }: Props) {
   const { slug } = await params;
   const solucao = SOLUCOES.find((s) => s.slug === slug);
 
@@ -59,13 +53,15 @@ export default async function SolucaoDetalhePage({ params }: Props) {
     notFound();
   }
 
+  const screens = PRODUCT_SCREENS[slug];
+
   return (
     <div className="min-h-screen bg-bg flex flex-col text-ink">
       <Navbar />
 
       <main className="flex-1">
         {/* Header da Solução */}
-        <section className="relative pt-12 pb-16 bg-grid-tech border-b border-line overflow-hidden">
+        <section className="relative pt-12 pb-16 bg-bg border-b border-line overflow-hidden">
           {/* Spotlight suave */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-radial-spotlight pointer-events-none" />
 
@@ -105,64 +101,28 @@ export default async function SolucaoDetalhePage({ params }: Props) {
               {/* Botão de Contato / Demonstração no Topo */}
               <div className="flex-shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3">
                 <Link
-                  href="/contato"
+                  href={`/contato?solucao=${solucao.slug}`}
                   className="btn-primary text-sm !py-3.5 !px-6 text-center"
                 >
-                  <span>Agendar Demonstração</span>
+                  <span>Ver uma demonstração guiada</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                {solucao.urlExemplo && (
-                  <div className="text-[11px] font-mono text-muted text-center lg:text-right">
-                    Ambiente: <span className="text-ink">{solucao.urlExemplo}</span>
-                  </div>
-                )}
               </div>
             </div>
 
-            {/* Métricas do Sistema */}
-            {solucao.metricas && solucao.metricas.length > 0 && (
-              <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {solucao.metricas.map((m, idx) => (
-                  <div key={idx} className="p-4 rounded-xl glass-card">
-                    <div className="text-xs font-mono text-muted uppercase tracking-wide">
-                      {m.label}
-                    </div>
-                    <div className="text-xl sm:text-2xl font-medium text-white mt-1">
-                      {m.valor}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </section>
 
-        {/* Mockup / Imagem Principal da Interface */}
-        <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="browser-mockup">
-            <div className="browser-header">
-              <div className="window-dots">
-                <span className="window-dot window-dot-red" />
-                <span className="window-dot window-dot-yellow" />
-                <span className="window-dot window-dot-green" />
-              </div>
-              <div className="browser-address">
-                <ShieldCheck className="w-3 h-3 text-[#7fc29b] flex-shrink-0" />
-                <span>https://{solucao.urlExemplo || `${solucao.slug}.prefeitura.lan`}</span>
-              </div>
+        {screens && (
+          <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-label={`Telas de ${solucao.nome}`}>
+            <div className="mb-6 max-w-3xl">
+              <p className="text-sm text-accent">{slug === 'crm-publico' ? 'Explore o protótipo de atendimento' : 'Veja a rotina nas telas do sistema'}</p>
+              <h2 className="mt-3 text-2xl font-medium sm:text-3xl">O que sua equipe vê. O que consegue resolver.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted">{screens[0].source} Selecione uma etapa ou amplie a tela para conferir os detalhes.</p>
             </div>
-
-            <div className="relative aspect-[16/9] w-full bg-bg overflow-hidden">
-              <Image
-                src={solucao.screenshotPrincipal || '/brand/ultimate-hero.png'}
-                alt={`Interface do sistema ${solucao.nome}`}
-                fill
-                className="object-cover object-top"
-                priority
-              />
-            </div>
-          </div>
-        </section>
+            <ScreenCarousel product={solucao.nome} slides={screens} showAllScenes />
+          </section>
+        )}
 
         {/* Visão Geral & O Problema que Resolve */}
         <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -171,7 +131,7 @@ export default async function SolucaoDetalhePage({ params }: Props) {
             <div className="lg:col-span-7 space-y-6">
               <div>
                 <h2 className="text-2xl font-medium text-white mb-4">
-                  Visão Geral da Solução
+                  Como entra na sua rotina
                 </h2>
                 <p className="text-base text-ink leading-relaxed">
                   {solucao.descricaoCompleta}
@@ -182,7 +142,7 @@ export default async function SolucaoDetalhePage({ params }: Props) {
               <div className="p-6 rounded-2xl bg-amber-500/[0.04] border border-amber-500/20 space-y-2">
                 <div className="flex items-center gap-2 text-sm font-medium text-amber-400">
                   <AlertTriangle className="w-4 h-4" />
-                  <span>Desafio que Esta Solução Elimina</span>
+                  <span>A rotina que precisa mudar</span>
                 </div>
                 <p className="text-sm text-ink leading-relaxed">
                   {solucao.problema}
@@ -192,7 +152,7 @@ export default async function SolucaoDetalhePage({ params }: Props) {
               {/* Benefícios Práticos */}
               <div className="pt-4 space-y-3">
                 <h3 className="text-lg font-medium text-white">
-                  Benefícios Práticos para a Gestão
+                  O que sua equipe passa a acompanhar
                 </h3>
                 <div className="grid grid-cols-1 gap-2.5">
                   {solucao.beneficios.map((b, idx) => (
@@ -211,7 +171,7 @@ export default async function SolucaoDetalhePage({ params }: Props) {
               <div className="p-6 rounded-2xl glass-card space-y-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-white">
                   <Users className="w-4 h-4 text-accent" />
-                  <span>Público-Alvo e Usuários</span>
+                  <span>Quem usa no dia a dia</span>
                 </div>
                 <ul className="space-y-2 text-xs text-ink">
                   {solucao.publicoAlvo.map((p, idx) => (
@@ -223,131 +183,28 @@ export default async function SolucaoDetalhePage({ params }: Props) {
                 </ul>
               </div>
 
-              {/* Box Especificações Técnicas */}
-              <div className="p-6 rounded-2xl glass-card space-y-4">
-                <div className="flex items-center gap-2 text-sm font-medium text-white">
-                  <Cpu className="w-4 h-4 text-accent" />
-                  <span>Arquitetura de Engenharia</span>
-                </div>
-
-                <div className="space-y-3 text-xs">
-                  <div>
-                    <span className="font-mono text-muted block mb-0.5">FRONTEND</span>
-                    <span className="text-ink">{solucao.stack.frontend}</span>
-                  </div>
-                  <div>
-                    <span className="font-mono text-muted block mb-0.5">BACKEND</span>
-                    <span className="text-ink">{solucao.stack.backend}</span>
-                  </div>
-                  <div>
-                    <span className="font-mono text-muted block mb-0.5">BANCO DE DADOS</span>
-                    <span className="text-ink">{solucao.stack.database}</span>
-                  </div>
-                  <div>
-                    <span className="font-mono text-muted block mb-0.5">INFRAESTRUTURA</span>
-                    <span className="text-ink">{solucao.stack.infra}</span>
-                  </div>
-                  {solucao.stack.destaques.length > 0 && (
-                    <div className="pt-2 border-t border-line">
-                      <span className="font-mono text-muted block mb-1">DESTAQUES DE SEGURANÇA</span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {solucao.stack.destaques.map((d, idx) => (
-                          <span key={idx} className="px-2 py-0.5 rounded bg-white/[0.04] text-[11px] text-ink border border-line">
-                            {d}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
+              <div className="rounded-2xl border border-line p-6">
+                <p className="text-sm text-accent">Com a identidade da sua instituição</p>
+                <h3 className="mt-3 text-xl font-medium">Sua equipe precisa se reconhecer na demonstração.</h3>
+                <p className="mt-4 text-sm leading-relaxed text-muted">As telas apresentam Prefeitura Municipal e dados fictícios. Na demonstração guiada, conversamos sobre seus setores, serviços e rotina para definir a personalização e o escopo da implantação.</p>
+                <Link href={`/contato?solucao=${solucao.slug}`} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-accent">Conversar sobre minha instituição <ArrowRight className="h-4 w-4" /></Link>
               </div>
             </div>
           </div>
         </section>
-
-        {/* Grade de Funcionalidades Efetivamente Verificadas */}
-        <section className="py-16 border-t border-line bg-bg">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="mb-10">
-              <span className="text-xs font-mono text-accent uppercase tracking-wider block mb-1">
-                Recursos Comprovados
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-medium text-white">
-                Funcionalidades Efetivamente Implementadas
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {solucao.funcionalidades.map((func, idx) => (
-                <div key={idx} className="p-6 rounded-2xl glass-card space-y-2">
-                  <div className="w-8 h-8 rounded-lg bg-white/[0.06] border border-line flex items-center justify-center text-accent text-xs font-mono font-medium">
-                    0{idx + 1}
-                  </div>
-                  <h3 className="text-base font-medium text-white pt-1">
-                    {func.titulo}
-                  </h3>
-                  <p className="text-xs text-muted leading-relaxed">
-                    {func.descricao}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Galeria de Telas Adicionais (quando houver) */}
-        {solucao.screenshotsGaleria && solucao.screenshotsGaleria.length > 1 && (
-          <section className="py-16 border-t border-line bg-bg">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="mb-8">
-                <span className="text-xs font-mono text-accent uppercase tracking-wider block mb-1">
-                  Galeria do Sistema
-                </span>
-                <h2 className="text-2xl font-medium text-white">
-                  Telas e Componentes da Interface
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {solucao.screenshotsGaleria.slice(1).map((scr, idx) => (
-                  <div key={idx} className="browser-mockup">
-                    <div className="browser-header">
-                      <div className="window-dots">
-                        <span className="window-dot window-dot-red" />
-                        <span className="window-dot window-dot-yellow" />
-                        <span className="window-dot window-dot-green" />
-                      </div>
-                      <div className="text-[11px] font-mono text-muted">
-                        Visualização de Módulo 0{idx + 2}
-                      </div>
-                    </div>
-                    <div className="relative aspect-[16/10] w-full bg-bg">
-                      <Image
-                        src={scr}
-                        alt={`Tela complementar do sistema ${solucao.nome}`}
-                        fill
-                        className="object-cover object-top"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* CTA Final da Página Individual */}
-        <section className="py-20 border-t border-line bg-grid-tech relative">
+        <section className="py-20 border-t border-line bg-bg relative">
           <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
             <h2 className="text-3xl sm:text-5xl font-medium text-white">
               Quer ver o {solucao.nome} em funcionamento?
             </h2>
             <p className="text-base text-ink max-w-xl mx-auto leading-relaxed">
-              Solicite uma sessão técnica guiada com a nossa equipe de engenharia para conhecer a operação completa do sistema em ambiente de demonstração.
+              Conte como sua equipe trabalha hoje. Vamos percorrer um cenário da sua rotina, mostrar os recursos e conversar sobre a implantação.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
-                href="/contato"
+                href={`/contato?solucao=${solucao.slug}`}
                 className="btn-primary !py-3.5 !px-8 text-sm"
               >
                 <span>Solicitar Demonstração</span>
@@ -367,4 +224,8 @@ export default async function SolucaoDetalhePage({ params }: Props) {
       <Footer />
     </div>
   );
+}
+
+export default function Page(props: Props) {
+  return <Suspense fallback={<div className="min-h-screen bg-bg text-ink"><Navbar /><main className="mx-auto max-w-7xl px-5 py-16" aria-busy="true"><p role="status">Carregando a demonstração do sistema…</p></main><Footer /></div>}><SolucaoDetalhePage {...props} /></Suspense>;
 }

@@ -8,7 +8,7 @@ const SEGMENTS = [
     tone: '#e8b04a',
     eyebrow: 'Gestão interna',
     title: 'Prefeituras e autarquias',
-    text: 'Tramitação, RH, procuradoria e painel de obras em uma base única.',
+    text: 'Tramitação, RH, procuradoria e acompanhamento de obras.',
     href: '/solucoes',
   },
   {
@@ -62,7 +62,7 @@ export default function SegmentsCtaSection() {
           <div className="sheen-border flex flex-col items-start justify-between gap-6 p-8 md:flex-row md:items-center md:p-10">
             <div>
               <p className="text-2xl font-medium tracking-[-0.04em] md:text-3xl">Quer ver funcionando na sua cidade?</p>
-              <p className="mt-2 text-muted">Demonstração ao vivo, com os seus processos, em 40 minutos.</p>
+              <p className="mt-2 text-muted">Conte como sua equipe trabalha. Apresentamos os sistemas e discutimos a implantação.</p>
             </div>
             <Link href="/contato" className="btn-primary shrink-0">
               Agendar demonstração

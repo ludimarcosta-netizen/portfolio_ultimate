@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     'Painel de Obras Públicas',
     'Fila de Creche Transparente',
     'Portal da Transparência',
-    'Chapadão do Céu'
+    'Sistemas para prefeituras'
   ],
   authors: [{ name: 'Ultimate Soluções e Tecnologia Ltda.' }],
   creator: 'Ultimate Soluções e Tecnologia Ltda.',
@@ -63,8 +63,10 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
+      suppressHydrationWarning
       className={`${inter.variable} ${geistMono.variable} h-full antialiased dark`}
     >
+      <head><script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.theme=localStorage.getItem('ultimate-theme')==='light'?'light':'dark'}catch{}" }} /></head>
       <body className="min-h-full flex flex-col bg-bg text-ink">
         {children}
       </body>

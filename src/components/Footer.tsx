@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShieldCheck, Server, ArrowUpRight, Heart, Code2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -18,7 +18,7 @@ export default function Footer() {
                   src="/brand/ultimate-logo-light.png"
                   alt="Ultimate Soluções e Tecnologia"
                   fill
-                  className="object-contain object-left"
+                  className="brand-logo object-contain object-left"
                 />
               </div>
             </Link>
@@ -28,10 +28,10 @@ export default function Footer() {
             <div className="pt-2 flex items-center gap-3 text-xs text-muted">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.06] text-[#7fc29b] border border-line font-mono">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#7fc29b]" />
-                Sistemas em Produção
+                Demonstrações dos sistemas
               </span>
               <span>•</span>
-              <span className="font-mono text-muted">Infraestrutura Dokploy & Docker</span>
+              <span className="font-mono text-muted">Implantação e suporte</span>
             </div>
           </div>
 
@@ -88,7 +88,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/solucoes/agendamento-cin" className="hover:text-white transition-colors flex items-center gap-1 group">
-                  <span>Agendamento de Serviços (CIN)</span>
+                  <span>Agendamento de Serviços</span>
                   <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-accent" />
                 </Link>
               </li>
@@ -159,7 +159,7 @@ export default function Footer() {
           <p>
             © 2026 Ultimate Soluções e Tecnologia Ltda. Todos os direitos reservados.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span>Tecnologia Nacional</span>
             <span>•</span>
             <span>Conformidade LGPD & LRF</span>

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import ThemeToggle from './ThemeToggle';
 import { Menu, X } from 'lucide-react';
 
 const LINKS = [
@@ -35,7 +36,7 @@ export default function Navbar() {
             src="/brand/ultimate-logo-light.png"
             alt="Ultimate Soluções e Tecnologia Ltda."
             fill
-            className="object-contain object-left"
+            className="brand-logo object-contain object-left"
             priority
           />
         </Link>
@@ -53,6 +54,7 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Link
             href="/contato"
             className="hidden h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-bg transition-colors hover:bg-white sm:inline-flex"

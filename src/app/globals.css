@@ -46,13 +46,13 @@ body {
 /* ---------- Tipografia ---------- */
 .display {
   font-weight: 500;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.04em;
   line-height: 0.98;
   text-wrap: balance;
 }
 .h-section {
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   line-height: 1.02;
   font-size: clamp(2.25rem, 5vw, 4rem);
   text-wrap: balance;
@@ -315,3 +315,25 @@ body {
   .reveal, .hero-line, .msg-in, .word { animation: none; transition: none; opacity: 1; transform: none; filter: none; }
   .marquee-track, .scroll-settle, .parallax, .sheen-border, .live-dot, .tab-progress { animation: none; }
 }
+
+/* Theme applies to the portfolio; captured products keep their own identity. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #fafafa;
+  --color-frame: #e9e9eb;
+  --color-surface: #ffffff;
+  --color-surface-2: #ededf0;
+  --color-line: #d5d5da;
+  --color-muted: #595963;
+  --color-ink: #19191c;
+  --color-accent: #285e91;
+}
+:root[data-theme="light"] .text-white { color: var(--color-ink); }
+:root[data-theme="light"] .btn-primary { background: var(--color-ink); color: var(--color-bg); }
+:root[data-theme="light"] .btn-primary:hover { background: #333338; }
+:root[data-theme="light"] .btn-secondary:hover { background: #dedee3; }
+:root[data-theme="light"] .brand-logo { filter: brightness(0.18); }
+:root[data-theme="light"] .glass-card:hover { background: var(--color-surface-2); border-color: var(--color-line); }
+
+:root[data-theme="light"] main section h2[style] { color: var(--color-ink) !important; }
+:root[data-theme="light"] [class*="hover:bg-white"]:hover { background-color: var(--color-surface-2); color: var(--color-ink); }

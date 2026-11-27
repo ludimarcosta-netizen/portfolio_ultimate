@@ -1,154 +1,57 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Check, QrCode } from 'lucide-react';
-import Reveal from '@/components/Reveal';
-import { useInView } from '@/hooks/useInView';
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, BookOpen, FileText, FolderInput, PenLine } from 'lucide-react';
+import Link from 'next/link';
 
-type Step =
-  | { kind: 'msg'; who: string; role: string; tone: string; time: string; text: string }
-  | { kind: 'event'; text: string }
-  | { kind: 'approval' };
-
-const STEPS: Step[] = [
-  { kind: 'msg', who: 'Maria', role: 'Cidadã', tone: '#b49be0', time: '08:12', text: 'Enviei o pedido de alvará de construção pelo portal.' },
-  { kind: 'event', text: 'Tramita encaminhou o protocolo 2026/0412 para a Secretaria de Obras' },
-  { kind: 'msg', who: 'Carlos', role: 'Obras', tone: '#e8b04a', time: '09:40', text: 'Projeto conferido. Anexei o parecer técnico.' },
-  { kind: 'event', text: 'Prazo legal: 3 de 15 dias usados' },
-  { kind: 'msg', who: 'Ana', role: 'Gabinete', tone: '#7aa7d6', time: '10:05', text: 'Despacho pronto. Prefeito, pode assinar?' },
-  { kind: 'approval' },
-  { kind: 'event', text: 'Publicado no Diário Oficial · edição 1.284' },
+const STEPS = [
+  { name: 'Solicitação', owner: 'Portal Municipal', icon: FolderInput, title: 'O cidadão abre o pedido.', detail: 'Pelo portal, a pessoa encontra as orientações do serviço, reúne a documentação e protocola o pedido de alvará.', href: '/solucoes/site-institucional' },
+  { name: 'Análise', owner: 'Tramita', icon: FileText, title: 'A secretaria confere os documentos.', detail: 'A equipe recebe o protocolo na fila de trabalho, confere os arquivos e junta o parecer técnico ao histórico.', href: '/solucoes/tramita' },
+  { name: 'Assinatura', owner: 'Tramita', icon: PenLine, title: 'O responsável assina o despacho.', detail: 'A decisão fica vinculada ao processo. A equipe pode consultar o despacho e acompanhar o andamento pelo histórico.', href: '/solucoes/tramita' },
+  { name: 'Publicação', owner: 'Diário Oficial', icon: BookOpen, title: 'O ato fica disponível para consulta.', detail: 'Quando o ato exige publicação, entra em uma edição do Diário Oficial. Qualquer pessoa pode localizar a edição e baixar o PDF.', href: '/solucoes/diario-oficial' },
 ];
 
-const STEP_MS = 1100;
-
 export default function ProcessFlowSection() {
-  const { ref, inView } = useInView<HTMLDivElement>(false, 0.35);
-  const [shown, setShown] = useState(0);
-  const [signed, setSigned] = useState(false);
-
-  useEffect(() => {
-    if (!inView) return;
-    const approvalIdx = STEPS.findIndex((s) => s.kind === 'approval');
-    let delay = STEP_MS;
-    let next: () => void = () => setShown((n) => n + 1);
-
-    if (shown === approvalIdx + 1 && !signed) {
-      delay = 1400;
-      next = () => setSigned(true);
-    } else if (shown >= STEPS.length) {
-      delay = 4200;
-      next = () => {
-        setShown(0);
-        setSigned(false);
-      };
-    }
-    const t = window.setTimeout(next, delay);
-    return () => window.clearTimeout(t);
-  }, [inView, shown, signed]);
-
-  const approvalIdx = STEPS.findIndex((s) => s.kind === 'approval');
-  const visible = STEPS.slice(0, signed ? shown : Math.min(shown, approvalIdx + 1));
+  const [current, setCurrent] = useState(0);
+  const step = STEPS[current];
 
   return (
-    <section className="border-t border-line">
-      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-24 sm:px-8 md:py-32 lg:grid-cols-12">
-        <Reveal className="lg:col-span-5">
-          <p className="eyebrow">Na prática</p>
-          <h2 className="h-section mt-5">Do pedido do cidadão ao Diário Oficial, sem papel.</h2>
-          <p className="lead mt-5">
-            Os sistemas da Ultimate conversam entre si. O protocolo nasce no portal, passa pelas secretarias com prazo
-            controlado, é assinado com QR Code e publicado automaticamente.
-          </p>
-          <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-6">
-            {[
-              ['Tramita', 'protocolo'],
-              ['Assinatura', 'QR Code'],
-              ['DOE', 'publicação'],
-            ].map(([a, b]) => (
-              <div key={a}>
-                <dt className="text-[15px] font-medium tracking-tight">{a}</dt>
-                <dd className="text-sm text-muted">{b}</dd>
-              </div>
+    <section className="process-section">
+      <div className="landing-shell landing-section">
+        <header className="landing-section-heading">
+          <div>
+            <p className="landing-kicker">Jornada ilustrativa</p>
+            <h2>Do alvará à publicação.</h2>
+          </div>
+          <p>Acompanhe um exemplo de como o portal, o Tramita e o Diário Oficial participam da mesma rotina.</p>
+        </header>
+
+        <div className="process-board">
+          <div className="process-controls" role="group" aria-label="Etapas do processo de alvará">
+            {STEPS.map(({ name, icon: Icon }, index) => (
+              <button key={name} type="button" aria-controls="process-detail" aria-pressed={current === index} onClick={() => setCurrent(index)}>
+                <Icon size={19} aria-hidden="true" /> {name}
+              </button>
             ))}
-          </dl>
-        </Reveal>
-
-        <Reveal index={1} className="lg:col-span-7">
-          <div ref={ref} className="overflow-hidden rounded-[20px] border border-line bg-frame">
-            <div className="flex items-center justify-between border-b border-line bg-surface px-5 py-3.5">
-              <p className="text-sm font-medium">
-                <span className="text-muted">#</span> alvara-2026-0412
-              </p>
-              <p className="flex items-center gap-2 text-xs text-muted">
-                <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#7fc29b]" />
-                Ao vivo
-              </p>
+          </div>
+          <div className="process-detail">
+            <div id="process-detail" className="process-panes" aria-live="polite" aria-atomic="true">
+              {STEPS.map((item, index) => (
+                <div key={item.name} className="process-pane" data-active={current === index} aria-hidden={current !== index}>
+                  <p className="landing-kicker">{item.owner}</p>
+                  <h3>{item.title}</h3>
+                  <p>{item.detail}</p>
+                </div>
+              ))}
             </div>
-
-            <div className="flex h-[440px] flex-col justify-end gap-4 overflow-hidden p-5 sm:p-6" aria-live="polite">
-              {visible.map((step, i) => {
-                if (step.kind === 'event') {
-                  return (
-                    <p key={i} className="msg-in flex items-center gap-2 pl-12 text-xs text-muted">
-                      <span className="h-px w-4 bg-line" />
-                      {step.text}
-                    </p>
-                  );
-                }
-                if (step.kind === 'approval') {
-                  return (
-                    <div key={i} className="msg-in ml-12 rounded-2xl border border-line bg-surface p-4">
-                      <p className="eyebrow">Aprovação</p>
-                      <p className="mt-1.5 text-[15px] font-medium">Assinar o despacho do alvará?</p>
-                      <div className="mt-3 flex items-center gap-3">
-                        <span
-                          className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-all duration-500 ${
-                            signed ? 'bg-[#7fc29b] text-[#141414]' : 'bg-ink text-bg'
-                          }`}
-                        >
-                          {signed ? <Check className="h-4 w-4" /> : null}
-                          {signed ? 'Assinado' : 'Assinar'}
-                        </span>
-                        {signed && (
-                          <span className="msg-in inline-flex items-center gap-1.5 text-xs text-muted">
-                            <QrCode className="h-3.5 w-3.5" /> SHA-256 · QR Code gerado
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-                return (
-                  <div key={i} className="msg-in flex gap-3">
-                    <span
-                      className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-sm font-semibold text-[#141414]"
-                      style={{ background: step.tone }}
-                    >
-                      {step.who[0]}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm">
-                        <span className="font-medium">{step.who}</span>
-                        <span className="ml-2 text-xs text-muted">
-                          {step.role} · {step.time}
-                        </span>
-                      </p>
-                      <p className="mt-0.5 text-[15px] leading-snug text-ink/90">{step.text}</p>
-                    </div>
-                  </div>
-                );
-              })}
-              {inView && shown < STEPS.length && (
-                <p className="typing flex gap-1 pl-12 text-muted" aria-hidden="true">
-                  <span>●</span>
-                  <span>●</span>
-                  <span>●</span>
-                </p>
-              )}
+            <div className="process-actions">
+              <Link href={step.href} className="landing-text-link">Conhecer {step.owner} <ArrowUpRight size={16} /></Link>
+              <button type="button" className="btn-secondary" onClick={() => setCurrent((current + 1) % STEPS.length)}>
+                {current < STEPS.length - 1 ? 'Próxima etapa' : 'Voltar ao início'} <ArrowRight size={16} />
+              </button>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

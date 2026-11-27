@@ -1,56 +1,35 @@
-import React from 'react';
 import Navbar from '@/components/Navbar';
 import HeroSection from '@/components/HeroSection';
 import ProductFeature from '@/components/ProductFeature';
-import MetricsSection from '@/components/MetricsSection';
 import ProcessFlowSection from '@/components/ProcessFlowSection';
-import SegmentsCtaSection from '@/components/SegmentsCtaSection';
 import SolutionsCatalogSection from '@/components/SolutionsCatalogSection';
 import CompanyDifferentiatorsSection from '@/components/CompanyDifferentiatorsSection';
 import ContactSection from '@/components/ContactSection';
 import Footer from '@/components/Footer';
+import './landing.css';
 
 export const metadata = {
   title: 'Ultimate Soluções e Tecnologia Ltda. | Plataformas Digitais & GovTech',
-  description: 'Desenvolvimento de plataformas inteligentes, sistemas web de missão crítica e soluções digitais especializadas na modernização da gestão pública e privada.',
+  description: 'A Ultimate desenvolve sistemas para a gestão municipal. Explore soluções para protocolo, carreira do servidor, educação, transparência e atendimento.',
   openGraph: {
     title: 'Ultimate Soluções e Tecnologia Ltda.',
-    description: 'Tecnologia que transforma ideias em soluções para governos e empresas.',
-    images: ['/brand/ultimate-hero.png'],
+    description: 'Produtora de sistemas para a gestão municipal.',
+    images: ['/brand/ultimate-logo.png'],
   }
 };
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-bg flex flex-col">
+    <div className="landing min-h-screen bg-bg flex flex-col">
       <Navbar />
-
       <main className="flex-1">
-        {/* Hero Section com Preview Interativo de Sistemas */}
         <HeroSection />
-        <MetricsSection />
-
-        {/* Produtos em destaque */}
-        <div id="solucoes-destaque">
-          <ProductFeature slug="tramita" tone="#e8b04a" index={1} />
-          <ProductFeature slug="diario-oficial" tone="#7aa7d6" index={2} />
-          <ProductFeature slug="progressao" tone="#7fc29b" index={3} />
-        </div>
-
+        <ProductFeature />
         <ProcessFlowSection />
-
-        {/* Vitrine Geral com Catálogo de Todas as Soluções e Filtros */}
-        <SolutionsCatalogSection />
-
-        {/* Diferenciais Técnicos e Arquitetura */}
+        <SolutionsCatalogSection presentation="index" />
         <CompanyDifferentiatorsSection />
-
-        <SegmentsCtaSection />
-
-        {/* Contato Comercial & Agendamento */}
         <ContactSection />
       </main>
-
       <Footer />
     </div>
   );

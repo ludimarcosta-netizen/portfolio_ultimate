@@ -1,31 +1,33 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Mail, Phone, Building, Send, CheckCircle2, MessageSquare, ArrowRight } from 'lucide-react';
+import { Mail, Building, Send, CheckCircle2, MessageSquare } from 'lucide-react';
 import { SOLUCOES } from '@/data/solucoes';
 
-export default function ContactSection() {
+export default function ContactSection({ initialSolution = 'todos' }: { initialSolution?: string }) {
   const [formData, setFormData] = useState({
     nome: '',
     organizacao: '',
     cargo: '',
     email: '',
     telefone: '',
-    solucaoInteresse: 'todos',
+    solucaoInteresse: SOLUCOES.find(item => item.slug === initialSolution)?.id ?? 'todos',
     mensagem: ''
   });
 
   const [enviado, setEnviado] = useState(false);
-  const [carregando, setCarregando] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setCarregando(true);
-    // Simulação de envio com validação
-    setTimeout(() => {
-      setCarregando(false);
-      setEnviado(true);
-    }, 700);
+    const solution = SOLUCOES.find(item => item.id === formData.solucaoInteresse)?.nome ?? 'Apresentação geral';
+    const subject = `Demonstração — ${solution}`;
+    const body = [
+      `Nome: ${formData.nome}`, `Organização: ${formData.organizacao}`,
+      `E-mail: ${formData.email}`, `Telefone: ${formData.telefone}`,
+      `Solução: ${solution}`, '', formData.mensagem,
+    ].join('\n');
+    window.location.href = `mailto:contato@ultimatetecnologia.com.br?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setEnviado(true);
   };
 
   return (
@@ -40,11 +42,11 @@ export default function ContactSection() {
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-medium tracking-tight text-white leading-tight">
-              Vamos modernizar a gestão da sua instituição?
+              Qual rotina a sua equipe precisa resolver?
             </h2>
 
             <p className="text-base text-ink leading-relaxed">
-              Agende uma demonstração ao vivo dos sistemas com nossos especialistas técnicos. Analisamos as necessidades da sua prefeitura ou órgão público e apresentamos o plano ideal de implantação.
+              Conte como sua equipe trabalha hoje. Na demonstração, mostramos os sistemas que podem apoiar essa rotina e conversamos sobre a implantação.
             </p>
 
             <div className="pt-4 space-y-4">
@@ -67,13 +69,13 @@ export default function ContactSection() {
                 <div className="w-10 h-10 rounded-lg bg-white/[0.06] border border-line flex items-center justify-center text-accent flex-shrink-0">
                   <Mail className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="text-xs font-mono text-muted uppercase">Canal Direto</div>
-                  <div className="text-sm font-medium text-white mt-0.5">
+                  <a href="mailto:contato@ultimatetecnologia.com.br" className="block wrap-anywhere text-sm font-medium text-white mt-0.5 hover:underline">
                     contato@ultimatetecnologia.com.br
-                  </div>
+                  </a>
                   <div className="text-xs text-muted mt-0.5">
-                    Retorno técnico em até 24 horas úteis
+                    Converse sobre os sistemas e a implantação
                   </div>
                 </div>
               </div>
@@ -88,26 +90,28 @@ export default function ContactSection() {
                   <div className="w-14 h-14 rounded-full bg-white/[0.06] border border-line flex items-center justify-center text-[#7fc29b] mx-auto">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h3 className="text-2xl font-medium text-white">Solicitação Recebida com Sucesso!</h3>
+                  <h3 className="text-2xl font-medium text-white">Conclua o envio no seu e-mail</h3>
                   <p className="text-sm text-ink max-w-md mx-auto leading-relaxed">
-                    Agradecemos o contato. Nossa equipe técnica entrará em contato através do e-mail ou telefone informado para agendar a apresentação das soluções.
+                    Abrimos seu aplicativo de e-mail com a solicitação preenchida. Confira a mensagem e envie por lá. Se ele não abriu, escreva para contato@ultimatetecnologia.com.br.
                   </p>
                   <button
                     type="button"
                     onClick={() => setEnviado(false)}
                     className="btn-secondary text-xs !py-2 !px-4 mt-4"
                   >
-                    Enviar nova mensagem
+                    Voltar aos dados
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  <p className="mb-6 text-sm leading-relaxed text-muted">Preencha os dados para preparar sua mensagem. O envio será feito pelo seu aplicativo de e-mail.</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-ink mb-1.5">
+                      <label htmlFor="contato-nome" className="block text-xs font-medium text-ink mb-1.5">
                         Nome do Solicitante *
                       </label>
                       <input
+                        id="contato-nome"
                         type="text"
                         required
                         placeholder="Ex: João da Silva"
@@ -118,10 +122,11 @@ export default function ContactSection() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-ink mb-1.5">
+                      <label htmlFor="contato-organizacao" className="block text-xs font-medium text-ink mb-1.5">
                         Prefeitura / Órgão / Empresa *
                       </label>
                       <input
+                        id="contato-organizacao"
                         type="text"
                         required
                         placeholder="Ex: Prefeitura Municipal"
@@ -134,10 +139,11 @@ export default function ContactSection() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-ink mb-1.5">
+                      <label htmlFor="contato-email" className="block text-xs font-medium text-ink mb-1.5">
                         E-mail Institucional *
                       </label>
                       <input
+                        id="contato-email"
                         type="email"
                         required
                         placeholder="nome@prefeitura.gov.br"
@@ -148,10 +154,11 @@ export default function ContactSection() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-ink mb-1.5">
+                      <label htmlFor="contato-telefone" className="block text-xs font-medium text-ink mb-1.5">
                         Telefone / WhatsApp *
                       </label>
                       <input
+                        id="contato-telefone"
                         type="tel"
                         required
                         placeholder="(00) 00000-0000"
@@ -163,10 +170,11 @@ export default function ContactSection() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-ink mb-1.5">
+                    <label htmlFor="contato-solucaoInteresse" className="block text-xs font-medium text-ink mb-1.5">
                       Solução de Principal Interesse
                     </label>
                     <select
+                        id="contato-solucaoInteresse"
                       value={formData.solucaoInteresse}
                       onChange={(e) => setFormData({ ...formData, solucaoInteresse: e.target.value })}
                       className="w-full bg-bg border border-line rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#4a4a4e]"
@@ -181,10 +189,11 @@ export default function ContactSection() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-ink mb-1.5">
+                    <label htmlFor="contato-mensagem" className="block text-xs font-medium text-ink mb-1.5">
                       Como podemos ajudar sua instituição?
                     </label>
                     <textarea
+                        id="contato-mensagem"
                       rows={3}
                       placeholder="Descreva brevemente as demandas atuais ou o objetivo da implantação..."
                       value={formData.mensagem}
@@ -195,17 +204,10 @@ export default function ContactSection() {
 
                   <button
                     type="submit"
-                    disabled={carregando}
                     className="btn-primary w-full text-sm !py-3.5 justify-center"
                   >
-                    {carregando ? (
-                      <span>Enviando solicitação...</span>
-                    ) : (
-                      <>
-                        <span>Solicitar Apresentação Técnica</span>
-                        <Send className="w-4 h-4" />
-                      </>
-                    )}
+                    <span>Preparar e-mail de demonstração</span>
+                    <Send className="w-4 h-4" />
                   </button>
                 </form>
               )}

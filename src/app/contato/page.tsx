@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ContactSection from '@/components/ContactSection';
@@ -9,7 +9,12 @@ export const metadata = {
   description: 'Solicite uma demonstração técnica das plataformas da Ultimate Soluções e Tecnologia Ltda. para sua prefeitura ou órgão público.',
 };
 
-export default function ContatoPage() {
+async function SelectedContact({ searchParams }: { searchParams: Promise<{ solucao?: string }> }) {
+  const { solucao } = await searchParams;
+  return <ContactSection initialSolution={solucao} />;
+}
+
+export default function ContatoPage({ searchParams }: { searchParams: Promise<{ solucao?: string }> }) {
   return (
     <div className="min-h-screen bg-bg flex flex-col">
       <Navbar />
@@ -32,7 +37,7 @@ export default function ContatoPage() {
         </div>
 
         {/* Formulário Comercial */}
-        <ContactSection />
+        <Suspense fallback={<p role="status" className="p-8 text-ink">Carregando formulário…</p>}><SelectedContact searchParams={searchParams} /></Suspense>
       </main>
 
       <Footer />

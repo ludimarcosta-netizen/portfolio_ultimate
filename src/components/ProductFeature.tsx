@@ -1,76 +1,43 @@
-import React from 'react';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Files, GraduationCap, UsersRound } from 'lucide-react';
 import { SOLUCOES } from '@/data/solucoes';
-import Reveal from '@/components/Reveal';
-import ScreenCarousel from '@/components/screens/ScreenCarousel';
-import { PRODUCT_SCREENS } from '@/components/screens/catalog';
 
-interface ProductFeatureProps {
-  slug: string;
-  tone: string;
-  index: number;
-}
+const STORIES = [
+  { slug: 'tramita', icon: Files, tone: '#e8b04a', title: 'Do protocolo ao despacho.', stages: ['Solicitação', 'Análise', 'Despacho'] },
+  { slug: 'progressao', icon: GraduationCap, tone: '#7fc29b', title: 'Da ficha funcional à decisão.', stages: ['Documentos', 'RH', 'Comissão'] },
+  { slug: 'fila-creche', icon: UsersRound, tone: '#b49be0', title: 'Da inscrição à vaga.', stages: ['Inscrição', 'Classificação', 'Convocação'] },
+  { slug: 'diario-oficial', icon: BookOpen, tone: '#7aa7d6', title: 'Da edição à consulta pública.', stages: ['Edição', 'Publicação', 'Consulta'] },
+];
 
-export default function ProductFeature({ slug, tone, index }: ProductFeatureProps) {
-  const s = SOLUCOES.find((item) => item.slug === slug);
-  const slides = PRODUCT_SCREENS[slug];
-  if (!s || !slides) return null;
-  const nome = s.nome.replace(/\s*\(.*\)/, '');
-
+export default function ProductFeature() {
   return (
-    <section className="border-t border-line">
-      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 md:py-28">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <Reveal className="lg:col-span-7">
-            <p className="eyebrow flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full" style={{ background: tone }} />
-              {String(index).padStart(2, '0')} · {s.categoriaLabel}
-            </p>
-            <h2 className="h-section mt-5">{nome}</h2>
-          </Reveal>
-          <Reveal index={1} className="lg:col-span-5">
-            <p className="lead">{s.descricaoCurta}</p>
-          </Reveal>
+    <section id="solucoes-destaque" className="landing-shell landing-section">
+      <header className="landing-section-heading">
+        <div>
+          <p className="landing-kicker">Sistemas em destaque</p>
+          <h2>Cada rotina tem um caminho.</h2>
         </div>
+        <p>Quatro exemplos de como um pedido avança, de quem recebe até quem precisa do resultado.</p>
+      </header>
+      <div className="feature-grid">
+        {STORIES.map(({ slug, icon: Icon, tone, title, stages }) => {
+          const product = SOLUCOES.find((item) => item.slug === slug);
+          if (!product) return null;
 
-        <Reveal index={2} className="mt-12">
-          <div className="scroll-settle">
-            <ScreenCarousel product={nome} slides={slides} />
-          </div>
-        </Reveal>
-
-        {s.metricas && (
-          <Reveal className="mt-14">
-            <dl className="grid grid-cols-2 border-y border-line md:grid-cols-4">
-              {s.metricas.slice(0, 4).map((m, i) => (
-                <div key={m.label} className={`py-6 ${i > 0 ? 'md:border-l md:border-line md:pl-6' : ''} ${i % 2 === 1 ? 'border-l border-line pl-6 md:pl-6' : ''} ${i > 1 ? 'border-t border-line md:border-t-0' : ''}`}>
-                  <dt className="text-sm text-muted">{m.label}</dt>
-                  <dd className="mt-1 text-2xl font-medium tracking-[-0.03em]">{m.valor}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        )}
-
-        <div className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
-          {s.funcionalidades.slice(0, 6).map((f, i) => (
-            <Reveal key={f.titulo} index={i % 3}>
-              <p className="text-[15px] font-medium tracking-tight">{f.titulo}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.descricao}</p>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal className="mt-12 flex flex-wrap items-center gap-3">
-          <Link href={`/solucoes/${s.slug}`} className="btn-primary">
-            Conhecer o {s.nome.split(' ')[0]}
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
-          <Link href="/contato" className="btn-secondary">
-            Pedir demonstração
-          </Link>
-        </Reveal>
+          return (
+            <article className="feature-story" key={slug}>
+              <div className="feature-label">
+                <span style={{ backgroundColor: tone }}><Icon size={19} aria-hidden="true" /></span>
+                <h3><Link href={`/solucoes/${slug}`} className="landing-text-link">{product.nome} <ArrowUpRight size={16} /></Link></h3>
+              </div>
+              <p className="feature-title">{title}</p>
+              <p className="feature-description">{product.descricaoCurta}</p>
+              <ol className="feature-stages">
+                {stages.map((stage) => <li key={stage}>{stage}</li>)}
+              </ol>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
