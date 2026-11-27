@@ -35,7 +35,6 @@ export const metadata: Metadata = {
   authors: [{ name: 'Ultimate Soluções e Tecnologia Ltda.' }],
   creator: 'Ultimate Soluções e Tecnologia Ltda.',
   icons: {
-    icon: '/brand/ultimate.png',
     apple: '/brand/ultimate.png',
   },
   openGraph: {
